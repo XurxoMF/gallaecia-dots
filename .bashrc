@@ -18,7 +18,7 @@ done
 
 [[ $- != *i* ]] && return
 
-# Carga os módulos opcionais instalados por Gallaecia.
+# Carga os módulos fixos e opcionais instalados por Gallaecia.
 for f in ~/.local/share/gallaecia-dots/bashrc/*; do
   if [ ! -d "$f" ]; then
     # shellcheck source=/dev/null

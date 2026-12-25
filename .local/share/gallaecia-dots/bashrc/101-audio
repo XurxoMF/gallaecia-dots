@@ -1,0 +1,216 @@
+# shellcheck shell=bash
+
+# Axuda do xestor de audio.
+_audio_help() {
+  cat <<'HELP'
+USO
+  audio-devices [--help]
+
+DESCRICIÓN
+  Xestiona nomes e suspensión de nodos ALSA, perfís e probas de son.
+  Combina varias ferramentas e non reenvía argumentos.
+
+OPCIÓNS
+  -h, --help  Mostrar esta axuda.
+  --          Rematar as opcións.
+
+CONTROIS
+  Frechas para navegar, Intro para aceptar e Esc para volver ou saír.
+  Ctrl+C interrompe a proba.
+
+RESULTADO
+  Garda regras en ~/.config/wireplumber/wireplumber.conf.d/ e reinicia
+  WirePlumber previa confirmación. Os perfís aplícanse ao momento.
+  Devolve 0 ao saír do menú e 1 en caso de erro.
+
+EXEMPLOS
+  audio-devices
+HELP
+}
+
+# Recibe os datos dunha tarxeta e usa os índices reais dos perfís dispoñibles.
+_audio_profile() {
+  local card="$1" selected id
+  local profiles=()
+  id=$(jq -er '.id' <<< "$card") || return 1
+  mapfile -t profiles < <(jq -r '
+    .info.params | .Profile[0].index as $current | .EnumProfile[]? |
+    select(.available != "no") |
+    "\(.index) · \(.description // .name) [\(.name)]" +
+    (if .index == $current then " (actual)" else "" end)
+  ' <<< "$card")
+  if ((${#profiles[@]} == 0)); then
+    warning "Non hai perfís dispoñibles."
+    return 0
+  fi
+  selected=$(choose --header "Perfil da tarxeta" -- "${profiles[@]}") || return 0
+  # O índice precede o primeiro espazo da etiqueta.
+  wpctl set-profile "$id" "${selected%% *}"
+}
+
+# Actualiza unha propiedade do nodo ALSA sen perder as demais. O nome
+# técnico identifica a regra entre sesións. jq escapa o nome persoal.
+_audio_rule() {
+  local node="$1" action="$2" name="" config updated tmp
+  local dir="$HOME/.config/wireplumber/wireplumber.conf.d"
+  local file="$dir/90-gallaecia-$node.conf"
+
+  # Limita o nome do ficheiro a identificadores ALSA sen separadores de ruta.
+  if [[ ! $node =~ ^alsa_(input|output)\.[[:alnum:]_.:+-]+$ ]]; then
+    error "Identificador ALSA non admitido."
+    return 1
+  fi
+  config=$(jq -n --arg node "$node" '{
+    "monitor.alsa.rules": [{
+      matches: [{"node.name": $node}],
+      actions: {"update-props": {}}
+    }]
+  }') || return 1
+  if [[ -e $file || -L $file ]]; then
+    if [[ -L $file || ! -f $file ]] || ! config=$(jq -es --arg node "$node" '
+      select(length == 1) | .[0] |
+      select(."monitor.alsa.rules"[0].matches == [{"node.name": $node}]) |
+      select(."monitor.alsa.rules"[0].actions."update-props" | type == "object")
+    ' "$file"); then
+      error "Non se puido verificar a regra de $file. Consérvase intacta."
+      return 1
+    fi
+  fi
+  if [[ $action == "Cambiar nome" ]]; then
+    name=$(input --header "Novo nome do dispositivo" -- --placeholder "Nome") || return 0
+    if [[ ! $name =~ [^[:space:]] ]]; then
+      return 0
+    fi
+  fi
+  # Retirar a propiedade recupera o valor definido polo resto da configuración.
+  updated=$(jq --arg action "$action" --arg name "$name" '
+    ."monitor.alsa.rules"[0].actions."update-props" |= (
+      if $action == "Cambiar nome" then .["node.description"] = $name | .["node.nick"] = $name
+      elif $action == "Restaurar o nome" then del(.["node.description"], .["node.nick"])
+      elif $action == "Evitar a suspensión" then .["session.suspend-timeout-seconds"] = 0
+      elif $action == "Restaurar a suspensión" then del(.["session.suspend-timeout-seconds"])
+      else error("Acción descoñecida") end
+    )
+  ' <<< "$config") || return 1
+  if [[ $updated == "$config" ]]; then
+    info "Non hai cambios que gardar."
+    return 0
+  fi
+  if ! confirm "Gardar a regra de $node e reiniciar WirePlumber? O son interromperase brevemente."; then
+    return 0
+  fi
+  mkdir -p "$dir" || return 1
+  # Publica o fragmento completo dun só paso.
+  tmp=$(mktemp "$dir/.gallaecia.XXXXXXXX") || return 1
+  if ! printf '%s\n' "$updated" > "$tmp" || ! mv -T -- "$tmp" "$file"; then
+    rm -f -- "$tmp"
+    return 1
+  fi
+  if ! systemctl --user restart wireplumber.service; then
+    error "Gardouse $file, pero fallou o reinicio de WirePlumber."
+    return 1
+  fi
+  success "Regra gardada en $file."
+}
+
+# Proba unha volta polos canais da saída. PIPEWIRE_NODE só afecta a este
+# proceso e evita cambiar a saída predeterminada das demais aplicacións.
+_audio_test() {
+  local node="$1" channels="$2"
+  if ! has_command -- speaker-test; then
+    warning "Falta speaker-test. Instala o paquete con sudo pacman -S --needed alsa-utils."
+    return 0
+  fi
+  if [[ ! $channels =~ ^[1-9][0-9]*$ ]]; then
+    warning "Non se coñece o número de canais desta saída."
+    return 0
+  fi
+  if confirm "Baixa o volume antes de continuar. Probar $channels canais con ruído rosa?"; then
+    PIPEWIRE_NODE="$node" speaker-test -D pipewire -c "$channels" -t pink -l 1
+  fi
+}
+
+# Renova a lista tras cada operación porque cambiar o perfil recrea os nodos.
+# As tarxetas aparecen por separado para poder recuperar perfís desactivados.
+audio-devices() {
+  local data selected id item node channels action
+  local devices=() actions=()
+  while (($#)); do
+    case "$1" in
+      -h|--help) _audio_help; return 0 ;;
+      --) shift; break ;;
+      *) error "Opción descoñecida: $1. Usa audio-devices --help."; return 1 ;;
+    esac
+  done
+  if (($#)); then
+    error "Non se admiten argumentos. Usa audio-devices --help."
+    return 1
+  fi
+  require_commands pw-dump wpctl jq systemctl || return 1
+  while true; do
+    data=$(pw-dump) || return 1
+    # O ID distingue nomes repetidos. As regras de monitor.alsa só se aplican
+    # ás entradas e saídas ALSA, nunca aos fluxos das aplicacións.
+    # device.id enlaza cada nodo coa tarxeta. Só a fila de Perfís mostra
+    # o modo activo, identificado polo índice de Profile en EnumProfile.
+    mapfile -t devices < <(jq -r '
+      def card_name: .info.props["device.description"] // .info.props["device.name"];
+      INDEX(.[] | select(.type == "PipeWire:Interface:Device"); .id) as $cards |
+      .[] | .info.props as $p |
+      if .type == "PipeWire:Interface:Device" and (.info.params.EnumProfile | length > 0) then
+        .info.params.Profile[0] as $active |
+        (first(.info.params.EnumProfile[] | select(.index == $active.index)) // {}) as $profile |
+        ($profile.description // $active.description // $profile.name // $active.name) as $mode |
+        [.id, "Perfís", card_name, $mode]
+      elif .type == "PipeWire:Interface:Node" and
+           (($p["node.name"] // "") | test("^alsa_(input|output)[.]")) then
+        (if $p["media.class"] == "Audio/Sink" then "Saída"
+         elif $p["media.class"] == "Audio/Source" then "Entrada" else empty end) as $kind |
+        ($cards[($p["device.id"] | tostring)] | card_name) as $card_name |
+        [.id, $kind, ($p["node.description"] // $p["node.name"]), $card_name]
+      else empty end |
+      map(select(. != null and . != "")) | join(" · ") | gsub("[[:cntrl:]]"; " ")
+    ' <<< "$data")
+    if ((${#devices[@]} == 0)); then
+      warning "Non se atoparon dispositivos de audio compatibles."
+      return 0
+    fi
+    selected=$(choose --header "Dispositivos de audio · Esc para saír" -- "${devices[@]}") || return 0
+    # Recupera o ID do primeiro campo sen depender do nome visible.
+    id=${selected%% *}
+    item=$(jq -e --argjson id "$id" '.[] | select(.id == $id)' <<< "$data") || return 1
+    if [[ $selected == "$id · Perfís · "* ]]; then
+      _audio_profile "$item" || return 1
+      continue
+    fi
+    node=$(jq -er '.info.props["node.name"]' <<< "$item") || return 1
+    actions=("Cambiar nome" "Restaurar o nome" "Evitar a suspensión" "Restaurar a suspensión")
+    if [[ $selected == "$id · Saída · "* ]]; then
+      actions+=("Probar altofalantes")
+    fi
+    action=$(choose --header "$selected" -- "${actions[@]}") || continue
+    if [[ $action == "Probar altofalantes" ]]; then
+      channels=$(jq -r '.info.props["audio.channels"] // .info.params.EnumFormat[0].channels // empty' <<< "$item") || return 1
+      _audio_test "$node" "$channels" || return 1
+    else
+      _audio_rule "$node" "$action" || return 1
+    fi
+  done
+}
+
+# Completa as opcións propias anteriores ao separador.
+_audio_completion() {
+  local word
+  COMPREPLY=()
+  for word in "${COMP_WORDS[@]:1:COMP_CWORD-1}"; do
+    if [[ $word == -- ]]; then
+      compopt -o default
+      return 0
+    fi
+  done
+  mapfile -t COMPREPLY < <(compgen -W '-h --help --' -- "${COMP_WORDS[COMP_CWORD]}")
+}
+
+if [[ $- == *i* ]]; then
+  complete -F _audio_completion audio-devices
+fi

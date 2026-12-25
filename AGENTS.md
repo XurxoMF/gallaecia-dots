@@ -22,7 +22,8 @@ Emprega o galego nos comentarios, mensaxes da interface, documentación e nomes 
 - `.local/share/applications/`: overrides mínimos que ocultan do launcher
   utilidades técnicas instaladas como dependencias.
 - `.config/bashrc/`: módulos base e espazo de personalización do usuario, cargados por orde numérica.
-- `optional/.local/share/gallaecia-dots/bashrc/`: comandos Bash opcionais que só se instalan coa aplicación correspondente.
+- `.local/share/gallaecia-dots/bashrc/`: comandos fixos (101–199) instalados nos dous modos. As dependencias multimedia só se instalan no escritorio.
+- `optional/.local/share/gallaecia-dots/bashrc/`: comandos Bash opcionais (201–299) que só se instalan coa aplicación correspondente.
 - `.local/share/gallaecia-dots/umbriel/gallaecia.toml`: base de Umbriel controlada polo proxecto.
 - `.config/umbriel/config.toml`: punto de entrada de Umbriel, controlado por Gallaecia.
 - `.config/umbriel/custom.toml`: configuración persoal de Umbriel, creada só cando non existe.
@@ -468,6 +469,7 @@ bash -n install.sh updates/*.sh \
   .local/share/gallaecia-dots/scripts/internal/*.sh \
   .local/share/gallaecia-dots/umbriel/install.sh \
   .bashrc .config/bashrc/* \
+  .local/share/gallaecia-dots/bashrc/* \
   optional/.local/share/gallaecia-dots/bashrc/*
 ```
 

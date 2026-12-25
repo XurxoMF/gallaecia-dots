@@ -94,7 +94,7 @@ REQUIRED_PACKAGES=(
 REQUIRED_DESKTOP_PACKAGES=(
   noto-fonts-cjk noto-fonts-emoji noto-fonts ttf-noto-nerd
   papirus-icon-theme breeze breeze-icons
-  flatpak pipewire gnome-keyring seahorse libsecret greetd cage wlr-randr ddcutil power-profiles-daemon
+  flatpak pipewire pipewire-audio wireplumber alsa-utils gnome-keyring seahorse libsecret greetd cage wlr-randr ddcutil power-profiles-daemon
   networkmanager-openvpn
   python python-pip python-pipx ffmpeg mpv mpvpaper udisks2 poppler resvg imagemagick mediainfo
   umbriel
@@ -368,10 +368,22 @@ install_desktop_overrides() {
     "$HOME/.local/share/applications"
 }
 
+# Instala o comando fixo sen substituír os Bashrc opcionais.
+install_audio_command() {
+  local dir="$HOME/.local/share/gallaecia-dots/bashrc"
+  if ! ensure_directory "$dir"; then
+    return 1
+  fi
+  replace_file "$DOTFILES_DIR/.local/share/gallaecia-dots/bashrc/101-audio" "$dir/101-audio"
+}
+
 # Substitúe o `.bashrc` principal e a árbore inicial de módulos públicos.
 # Esta función pertence á instalación base; as migracións posteriores preservan
 # personalizacións xa existentes en `~/.config/bashrc`.
 install_bashrc() {
+  if ! install_audio_command; then
+    return 1
+  fi
   ensure_directory "$HOME/.config" &&
   replace_file "$DOTFILES_DIR/.bashrc" "$HOME/.bashrc" &&
   replace_path "$DOTFILES_DIR/.config/bashrc" "$HOME/.config/bashrc"

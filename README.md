@@ -152,7 +152,7 @@ O núcleo exclusivo do escritorio inclúe:
 - Fondos animados con MPV e mpvpaper.
 - greetd.
 - Portais XDG de Umbriel e GTK (`xdg-desktop-portal-umbriel` e `xdg-desktop-portal-gtk`).
-- PipeWire.
+- PipeWire, WirePlumber e ferramentas ALSA (`pipewire`, `pipewire-audio`, `wireplumber`, `alsa-utils`).
 - Soporte de NetworkManager para importar OpenVPN.
 - GNOME Keyring e Seahorse para gardar e administrar contrasinais e claves.
 - Overrides locais para ocultar do launcher utilidades técnicas de Qt, CMake,
@@ -303,6 +303,25 @@ Estes helpers do módulo público `commands.sh` están sempre dispoñibles:
 
 `command_path` e `package_owns_command` piden o comando cun input cando se
 executan sen argumentos; `--command COMANDO` permite indicalo directamente.
+
+O comando **`audio-devices`** está dispoñible ao abrir unha nova terminal Bash.
+Gallaecia instala os comandos fixos (101–199) en
+`~/.local/share/gallaecia-dots/bashrc/` xunto cos opcionais (201–299).
+Só o escritorio instala as dependencias de audio. No servidor cómpre dispoñer
+delas e dunha sesión de PipeWire con WirePlumber para usar o menú.
+
+- En **Perfís** aparece o modo activo de cada tarxeta. Podes escoller entre os modos que
+  ofrece o hardware, como estéreo, 5.1 ou 7.1. Escolle primeiro o perfil,
+  xa que pode cambiar o identificador das entradas e saídas.
+- Cada **entrada ou saída ALSA** mostra o seu nome e o da tarxeta á que pertence.
+  Escolle o dispositivo para cambiar o nome ou evitar a
+  suspensión con `session.suspend-timeout-seconds = 0`. Podes restaurar cada
+  axuste por separado. Ao confirmar, o comando garda a regra en
+  `~/.config/wireplumber/wireplumber.conf.d/90-gallaecia-NODO.conf` e reinicia
+  WirePlumber, o que interrompe brevemente o son.
+- Nunha saída, baixa o volume e escolle **Probar altofalantes**. A proba
+  reproduce ruído rosa unha vez por canal na saída escollida sen cambiar a
+  predeterminada. En 5.1 equivale a `speaker-test -D pipewire -c6 -t pink -l 1`.
 
 ### Rede e VPN
 
@@ -699,9 +718,14 @@ Os seguintes atallos pertencen ao modo escritorio:
 | `Super` + `B`      | Abrir o navegador predeterminado.              |
 | `Super` + `E`      | Abrir o explorador de arquivos predeterminado. |
 | `Super` + `C`      | Abrir o IDE ou editor gráfico predeterminado.  |
+| `Super` + número | Ir ao espazo desa posición no monitor activo. |
+| `Super` + `Shift` + número | Mover a xanela a esa posición no mesmo monitor e seguila. |
 | `Print`            | Capturar unha rexión da pantalla.              |
 | `Shift` + `Print`  | Capturar todos os monitores.                   |
 | `Alt` + `Print`    | Capturar o monitor actual.                     |
+
+Cada monitor ten a súa propia lista de espazos dinámicos. As teclas do `1` ao
+`9` indican as nove primeiras posicións e o `0` corresponde á décima.
 
 O launcher de Noctalia inclúe tamén o tradutor engadido por Gallaecia. A barra
 ofrece o selector de cor nativo de Noctalia.
