@@ -57,9 +57,6 @@ layout = "es"
 [input.touchpad]
 natural_scroll = false
 
-[workspaces]
-skip_empty = true
-
 [[scratchpad]]
 name = "magic"
 capture_launches = false

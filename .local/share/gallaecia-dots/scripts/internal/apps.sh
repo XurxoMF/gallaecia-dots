@@ -686,7 +686,7 @@ install-category-ide() {
   done
 }
 
-# Instala navegadores, actualiza `Gallaecia.navegador` e repite explicitamente
+# Instala navegadores, actualiza `BROWSER` en Umbriel e repite explicitamente
 # os MIME web por aplicación; a predeterminada aplícase por última.
 install-category-browser() {
   local required=false
@@ -700,7 +700,6 @@ install-category-browser() {
     "pkg|Firefox|firefox|firefox"
     "pkg|LibreWolf|librewolf-bin|librewolf"
     "pkg|Zen Browser|zen-browser|zen-browser"
-    "pkg|Tor Browser|tor-browser-bin|tor-browser"
   )
   local selected_entries=() active_entries=()
   local mime_entries=()
@@ -727,7 +726,6 @@ install-category-browser() {
     Firefox) set_umbriel_default_app BROWSER "$(_app_command "$default_entry")" || return 1 ;;
     LibreWolf) set_umbriel_default_app BROWSER "$(_app_command "$default_entry")" || return 1 ;;
     "Zen Browser") set_umbriel_default_app BROWSER "$(_app_command "$default_entry")" || return 1 ;;
-    "Tor Browser") set_umbriel_default_app BROWSER "$(_app_command "$default_entry")" || return 1 ;;
   esac
 
   mapfile -t mime_entries < <(
@@ -747,11 +745,6 @@ install-category-browser() {
         ;;
       "Zen Browser")
         set_default_apps zen.desktop \
-          text/html application/xhtml+xml \
-          x-scheme-handler/http x-scheme-handler/https
-        ;;
-      "Tor Browser")
-        set_default_apps torbrowser.desktop \
           text/html application/xhtml+xml \
           x-scheme-handler/http x-scheme-handler/https
         ;;
