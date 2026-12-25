@@ -41,6 +41,8 @@ source "$INTERNAL_DIR/apps.sh"
 source "$INTERNAL_DIR/mode.sh"
 # shellcheck source=/dev/null
 source "$INTERNAL_DIR/versions.sh"
+# shellcheck source=/dev/null
+source "$DOTFILES_DIR/.local/share/gallaecia-dots/umbriel/install.sh"
 
 ###############################################################################
 # MAPA DA INSTALACIÓN BASE
@@ -95,10 +97,10 @@ REQUIRED_DESKTOP_PACKAGES=(
   flatpak pipewire gnome-keyring seahorse libsecret greetd cage wlr-randr ddcutil power-profiles-daemon
   networkmanager-openvpn
   python python-pip python-pipx ffmpeg mpv mpvpaper udisks2 poppler resvg imagemagick mediainfo
-  hyprland hyprpicker uwsm
+  umbriel
   noctalia noctalia-greeter
-  qt5-base qt6-base qt5ct qt6ct qt5-wayland qt6-wayland xsettingsd hyprland-qt-support kservice
-  xdg-utils xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk xdg-user-dirs archlinux-xdg-menu
+  qt5-base qt6-base qt5ct qt6ct qt5-wayland qt6-wayland xsettingsd kservice
+  xdg-utils xdg-desktop-portal xdg-desktop-portal-umbriel xdg-desktop-portal-gtk xdg-user-dirs archlinux-xdg-menu
   xorg-xrandr xorg-xwayland
   adw-gtk-theme
 )
@@ -279,7 +281,7 @@ install_greetd_pam_config() {
 }
 
 # Instala só os scripts e librarías compartidos polos dous modos. As árbores de
-# Hyprland, Noctalia e os fondos distribúense nun paso exclusivo do escritorio.
+# Umbriel, Noctalia e os fondos distribúense nun paso exclusivo do escritorio.
 install_gallaecia_config() {
   local module internal_library script
 
@@ -340,9 +342,6 @@ install_desktop_gallaecia_config() {
     "$DOTFILES_DIR/.local/share/gallaecia-dots/scripts/run-terminal-as.sh" \
     "$HOME/.local/share/gallaecia-dots/scripts/run-terminal-as.sh" &&
   replace_path \
-    "$DOTFILES_DIR/.local/share/gallaecia-dots/hypr" \
-    "$HOME/.local/share/gallaecia-dots/hypr" &&
-  replace_path \
     "$DOTFILES_DIR/.local/share/gallaecia-dots/noctalia" \
     "$HOME/.local/share/gallaecia-dots/noctalia" &&
   replace_file "$DOTFILES_DIR/.config/mimeapps.list" "$HOME/.config/mimeapps.list" &&
@@ -395,31 +394,32 @@ install_qt_config() {
   cp "$DOTFILES_DIR/.config/kdeglobals" "$HOME/.config/kdeglobals"
 }
 
-# Substitúe a árbore de portais XDG que decide o backend usado baixo Hyprland.
-# O destino é unha configuración base controlada por Gallaecia.
-install_xdg_portals() {
-  replace_path "$DOTFILES_DIR/.config/xdg-desktop-portal" "$HOME/.config/xdg-desktop-portal"
-}
-
 # Substitúe a configuración de xsettingsd que exporta o tema ás aplicacións X11.
-# Non inicia o daemon; Hyprland encárgase de lanzalo coa configuración instalada.
+# Umbriel lánzao ao iniciar sesión.
 install_xsettingsd() {
   replace_path "$DOTFILES_DIR/.config/xsettingsd" "$HOME/.config/xsettingsd"
 }
 
 # Instala a configuración global dos wrappers `electronXX` de Arch. A selección
-# explícita evita a detección por nome de escritorio, que non recoñece Hyprland.
+# explícita garante o uso de Secret Service na sesión de Umbriel.
 install_electron_config() {
   replace_file \
     "$DOTFILES_DIR/.config/electron-flags.conf" \
     "$HOME/.config/electron-flags.conf"
 }
 
-# Instala o wrapper de Hyprland en ~/.config.
-# Ese ficheiro queda para o usuario; a base actualizable vive en ~/.local/share.
-install_hyprland() {
-  ensure_directory "$HOME/.config/hypr" &&
-  replace_file "$DOTFILES_DIR/.config/hypr/hyprland.lua" "$HOME/.config/hypr/hyprland.lua"
+# Instala a base, as aplicacións e os ficheiros de configuración de Umbriel.
+install_umbriel() {
+  if ! install_umbriel_base; then
+    return 1
+  fi
+  if ! install_umbriel_apps; then
+    return 1
+  fi
+  if ! install_umbriel_custom_config; then
+    return 1
+  fi
+  install_umbriel_wrapper
 }
 
 # Instala Noctalia separando base e custom:
@@ -486,12 +486,6 @@ install_desktop_dotfiles() {
     fail "Algo fallou ao instalar os overrides do launcher! Abortando instalación..."
   fi
 
-  if install_xdg_portals; then
-    success "XDG Desktop Portals configurados con éxito!"
-  else
-    fail "Algo fallou ao configurar os XDG Desktop Portals! Abortando instalación..."
-  fi
-
   if install_xsettingsd; then
     success "XSettingsd configurado con éxito!"
   else
@@ -516,10 +510,10 @@ install_desktop_dotfiles() {
     fail "Algo fallou ao configurar QT5 e QT6! Abortando instalación..."
   fi
 
-  if install_hyprland; then
-    success "Hyprland configurado con éxito!"
+  if install_umbriel; then
+    success "Umbriel configurado con éxito!"
   else
-    fail "Algo fallou ao configurar Hyprland! Abortando instalación..."
+    fail "Algo fallou ao configurar Umbriel! Abortando instalación..."
   fi
 
   if install_noctalia; then
@@ -545,7 +539,7 @@ install_desktop_required_app_categories() {
 # función mostra por separado as variantes completas xa instaladas e ocúltaas
 # do selector. Sen `--required`, Esc salta só a categoría actual.
 # Cada función comparte exactamente o mesmo fluxo usado por `gallaecia
-# install-category`, incluídas configuracións, MIME e Hyprland.
+# install-category`, incluídas configuracións, MIME e Umbriel.
 install_desktop_optional_app_categories() {
   install-category-audio || return 1
   install-category-video || return 1
@@ -563,7 +557,7 @@ install_desktop_optional_app_categories() {
 }
 
 # O servidor require polo menos un editor de terminal. Esta variante non
-# configura Hyprland nin integra o tema dinámico de Noctalia.
+# configura Umbriel nin integra o tema dinámico de Noctalia.
 install_server_required_app_categories() {
   install-category-server-editor --required
 }
@@ -643,7 +637,7 @@ install_common_base() {
 # categorías actuais de aplicacións.
 install_desktop_base() {
   title "Preparar paquetes de escritorio"
-  info "Habilitarase [multilib] e instalaranse Rust, Flatpak, Hyprland e Noctalia."
+  info "Habilitarase [multilib] e instalaranse Rust, Flatpak, Umbriel e Noctalia."
   if ! configure_desktop_pacman; then
     fail "Algo fallou ao habilitar [multilib]! Abortando instalación..."
   fi
@@ -664,7 +658,7 @@ install_desktop_base() {
   fi
 
   title "Instalar escritorio"
-  info "Instalaranse greetd, Hyprland, Noctalia e as configuracións gráficas."
+  info "Instalaranse greetd, Umbriel, Noctalia e as configuracións gráficas."
   if ! install_desktop_dotfiles; then
     fail "Algo fallou ao instalar os dotfiles de escritorio! Abortando instalación..."
   fi
@@ -673,6 +667,9 @@ install_desktop_base() {
   info "Selecciona polo menos unha aplicación por categoría."
   if ! install_desktop_required_app_categories; then
     fail "Algo fallou ao instalar as aplicacións principais! Abortando instalación..."
+  fi
+  if ! umbriel config validate -c "$HOME/.config/umbriel/config.toml"; then
+    fail "Umbriel atopou un problema na configuración do escritorio."
   fi
 
   title "Aplicacións opcionais"

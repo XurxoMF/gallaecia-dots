@@ -2,7 +2,7 @@
 
 ## Obxectivo do proxecto
 
-Gallaecia Dots é un conxunto de dotfiles e un instalador interactivo para preparar escritorios minimalistas baseados en Arch Linux, Hyprland e Noctalia ou servidores administrados por terminal/SSH. O proxecto ofrece unha base pequena, actualizable e en galego, e permite que cada usuario escolla as aplicacións que quere instalar segundo o modo persistente.
+Gallaecia Dots é un conxunto de dotfiles e un instalador interactivo para preparar escritorios minimalistas baseados en Arch Linux, Umbriel e Noctalia ou servidores administrados por terminal/SSH. O proxecto ofrece unha base pequena, actualizable e en galego, e permite que cada usuario escolla as aplicacións que quere instalar segundo o modo persistente.
 
 Non é unha distribución nin pretende abstraer o funcionamento de Arch. Os scripts empregan directamente ferramentas como `pacman`, `yay`, `flatpak`, `pipx`, `nmcli`, `systemctl` e `rustup`.
 
@@ -23,8 +23,11 @@ Emprega o galego nos comentarios, mensaxes da interface, documentación e nomes 
   utilidades técnicas instaladas como dependencias.
 - `.config/bashrc/`: módulos base e espazo de personalización do usuario, cargados por orde numérica.
 - `optional/.local/share/gallaecia-dots/bashrc/`: comandos Bash opcionais que só se instalan coa aplicación correspondente.
-- `.local/share/gallaecia-dots/hypr/gallaecia.lua`: base de Hyprland controlada polo proxecto.
-- `.config/hypr/hyprland.lua`: wrapper de Hyprland que recibe as aplicacións escollidas e deixa espazo para personalización.
+- `.local/share/gallaecia-dots/umbriel/gallaecia.toml`: base de Umbriel controlada polo proxecto.
+- `.config/umbriel/config.toml`: punto de entrada de Umbriel, controlado por Gallaecia.
+- `.config/umbriel/custom.toml`: configuración persoal de Umbriel, creada só cando non existe.
+- `.local/share/gallaecia-dots/umbriel/gallaecia-apps.toml`: modelo das aplicacións predeterminadas que actualizan as categorías.
+- `.local/share/gallaecia-dots/hypr/gallaecia.lua`: recurso histórico empregado polas migracións da serie 1.x.
 - `.config/noctalia/gallaecia.toml`: configuración de Noctalia controlada polo proxecto.
 - `.config/noctalia/custom.toml`: configuración persoal, creada só cando non existe.
 - `.config/`: outras configuracións base do escritorio.
@@ -112,7 +115,7 @@ momento; a dispoñibilidade uniforme de todos os helpers é intencionada.
 - Usa `is_desktop` e `is_server` de `internal/mode.sh`; 0 significa que o
   predicado coincide e 1 que non coincide. Un modo ausente ou inválido debe
   deter o fluxo en lugar de asumir un valor.
-- O modo servidor non instala nin copia Hyprland, Noctalia, greetd, PAM de
+- O modo servidor non instala nin copia Umbriel, Noctalia, greetd, PAM de
   greetd, GNOME Keyring, Flatpak, Rust, Python/pipx, multimedia, temas, fondos,
   MIME, portais nin directorios XDG de escritorio.
 - NetworkManager e nftables son comúns e habilítanse sen `--now`. OpenSSH é
@@ -140,7 +143,10 @@ Respecta a propiedade de cada ficheiro:
   `gallaecia.toml`. Nas migracións modifica só as liñas ou propiedades
   necesarias e conserva o resto do contido en lugar de substituír o ficheiro.
 - `gallaecia.toml` está controlado polo proxecto; `custom.toml` non se debe sobrescribir se xa existe.
-- O wrapper `~/.config/hypr/hyprland.lua` carga a base compartida de Hyprland. Conserva os placeholders `{{terminal}}`, `{{editor}}`, `{{ide}}`, `{{navegador}}` e `{{explorador_de_arquivos}}` ata que o instalador os substitúa.
+- `~/.config/umbriel/config.toml` está controlado polo proxecto. Carga a base e
+  `gallaecia-apps.toml` desde `~/.local/share/gallaecia-dots/umbriel/`,
+  seguidos da paleta `noctalia.toml` e dos axustes persoais `custom.toml`.
+  As categorías escriben as aplicacións en `gallaecia-apps.toml`.
 - `.bashrc` está controlado polo proxecto. A personalización do usuario debe ir en ficheiros `~/.config/bashrc/NNN-nome`.
 - Os ficheiros xa existentes en `~/.config/bashrc/` considéranse personalización do usuario. Non os substitúas nunha migración: mesmo os módulos creados inicialmente por Gallaecia poden ter cambios persoais.
 - Os Bashrc opcionais de `~/.local/share/gallaecia-dots/bashrc/` pertencen á aplicación correspondente. Actualízaos só cando esa aplicación estea instalada ou seleccionada.
@@ -164,7 +170,7 @@ Os tipos admitidos son:
 - `pipx`: paquete Python instalado con `pipx`.
 
 O campo de paquetes pode conter varios nomes separados por espazos. O comando
-úsase nas categorías que actualizan Hyprland. Os ficheiros `.desktop` e os MIME
+úsase nas categorías que actualizan as aplicacións de Umbriel. Os ficheiros `.desktop` e os MIME
 decláranse explicitamente no `case` de cada aplicación dentro da mesma función.
 
 Antes do selector, todas as categorías separan as variantes completas xa
@@ -179,7 +185,7 @@ selecciona, instala e configura as súas aplicacións antes de retornar: non hai
 colas nin contexto global entre categorías. Ao engadir unha aplicación:
 
 - Engade a entrada e todo o seu comportamento á función da categoría. Prefire
-  un `case` explícito por aplicación para Hyprland e MIME, mesmo cando varias
+  un `case` explícito por aplicación para Umbriel e MIME, mesmo cando varias
   aplicacións repitan as mesmas asociacións.
 - Instala a selección mediante os modos directos `yay-install --packages`,
   `flatpak-install --packages` e `pipx-install --packages`.
@@ -190,11 +196,11 @@ colas nin contexto global entre categorías. Ao engadir unha aplicación:
 - Nas categorías heteroxéneas non pidas unha predeterminada común. Aplica os
   MIME de cada app na orde estable das entradas; se existe unha coincidencia,
   a última regra aplicada queda como valor inicial e o usuario pode cambiala.
-- Cando unha categoría homoxénea actualiza MIME e Hyprland, usa unha única
-  elección predeterminada para ambos. A actualización debe funcionar tanto cos
-  placeholders iniciais como con valores xa substituídos.
+- Cando unha categoría homoxénea actualiza MIME e Umbriel, usa unha única
+  elección predeterminada para ambos. Actualiza a variable da categoría no
+  TOML de aplicacións.
 - Yazi usa `yazi.desktop` para `inode/directory` e o comando literal
-  `$TERMINAL -e yazi` en Hyprland.
+  `$TERMINAL -e yazi` en Umbriel.
 - `updates/base.sh` chama directamente as funcións de categoría. O menú de
   `gallaecia install-category` declara manualmente só as categorías do modo
   actual e chama as funcións da versión instalada sen `--required`, repetindo o
@@ -202,7 +208,7 @@ colas nin contexto global entre categorías. Ao engadir unha aplicación:
   as novas categorías e aplicacións só aparecen despois da súa actualización.
 - As categorías de servidor son Editor, Administración, Ficheiros,
   Despregamento e Rede. Editor é obrigatoria na base; as demais son opcionais.
-  Non deben modificar MIME, Hyprland nin configuracións gráficas.
+  Non deben modificar MIME, Umbriel nin configuracións gráficas.
 - Conserva a orde intencionada das opcións; a primeira adoita ser a recomendada.
 - Actualiza no mesmo cambio a lista de categorías e aplicacións do
   `README.md`, indicando o xestor e os identificadores reais dos paquetes.
@@ -407,8 +413,10 @@ Non codifiques cores novas directamente nun fluxo se poden formar parte do módu
 
 ## Configuración do escritorio
 
-- Hyprland está configurado mediante Lua, non mediante o formato tradicional `.conf`.
-- A configuración común debe ir en `.local/share/gallaecia-dots/hypr/gallaecia.lua`; o wrapper debe quedar pequeno e personalizable.
+- Umbriel está configurado mediante TOML. A base compartida vive en
+  `.local/share/gallaecia-dots/umbriel/gallaecia.toml` e o ficheiro persoal
+  `~/.config/umbriel/custom.toml` cárgase ao final para poder sobrescribir
+  os axustes da base e da paleta.
 - Noctalia é a peza central da barra, launcher, portapapeis, capturas, multimedia, fondo e actualizacións.
 - As paletas dinámicas de `gum` xéranse con `.local/share/gallaecia-dots/noctalia/ui-colors.sh.template`.
 - En `[theme.templates]` de Noctalia conserva só os templates estruturais do
@@ -424,7 +432,7 @@ Non codifiques cores novas directamente nun fluxo se poden formar parte do módu
   para todas as aplicacións que usan os wrappers `electronXX` de Arch.
   Instálaa sempre desde a base e mantén nela
   `--password-store=gnome-libsecret`, porque Electron non detecta
-  automaticamente GNOME Keyring cando o escritorio é Hyprland. As aplicacións
+  automaticamente GNOME Keyring cando o escritorio é Umbriel. As aplicacións
   que non usan eses wrappers poden requirir o seu propio ficheiro de flags.
 - Conserva os nomes galegos dos directorios XDG e calquera ruta que dependa deles.
 - Os directorios XDG persoais, fondos, MIME e configuracións gráficas créanse
@@ -458,13 +466,15 @@ bash -n install.sh updates/*.sh \
   .local/share/gallaecia-dots/scripts/*.sh \
   .local/share/gallaecia-dots/scripts/modules/*.sh \
   .local/share/gallaecia-dots/scripts/internal/*.sh \
+  .local/share/gallaecia-dots/umbriel/install.sh \
   .bashrc .config/bashrc/* \
   optional/.local/share/gallaecia-dots/bashrc/*
 ```
 
 Se ShellCheck está instalado, execútao sobre os scripts Bash modificados. Valida tamén segundo o formato:
 
-- TOML cun parser TOML.
+- TOML cun parser TOML. Co binario dispoñible, comproba a configuración de
+  Umbriel con `umbriel config validate`.
 - JSON cun parser JSON.
 - Lua con `luac -p` cando estea dispoñible.
 
@@ -479,7 +489,7 @@ Antes de entregar un cambio:
 1. Comproba se afecta tanto á instalación nova como ás existentes.
 2. Se creaches unha migración, confirma que o resultado tamén está integrado na base actualizada.
 3. Verifica que non se sobrescribe personalización ou estado do usuario por accidente.
-4. Revisa paquetes, comandos, ficheiros `.desktop`, asociacións MIME e placeholders relacionados.
+4. Revisa paquetes, comandos, ficheiros `.desktop`, asociacións MIME e variables de sesión relacionadas.
 5. Executa as validacións estáticas aplicables.
 6. Actualiza o `README.md` cando cambie o comportamento visible, os requisitos, as categorías ou o proceso de instalación.
 7. Se se crea ou modifica unha regra de estilo, formato ou estrutura, actualiza

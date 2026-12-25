@@ -1,0 +1,147 @@
+[general]
+mod_key = "Super"
+show_cheatsheet = false
+xwayland_native_resolution = true
+# xsettingsd xa publica o tema e os axustes de X11.
+xwayland_xsettings = false
+autostart = [
+  "xsettingsd",
+  "gsettings set org.gnome.desktop.interface icon-theme Papirus",
+  "noctalia",
+  "kbuildsycoca6",
+]
+
+[environment]
+GDK_SCALE = "1"
+CLUTTER_BACKEND = "wayland"
+GDK_BACKEND = "wayland,x11,*"
+QT_QPA_PLATFORMTHEME = "qt6ct"
+QT_QPA_PLATFORM = "wayland;xcb"
+QT_WAYLAND_DISABLE_WINDOWDECORATION = "1"
+QT_AUTO_SCREEN_SCALE_FACTOR = "1"
+XDG_MENU_PREFIX = "arch-"
+MOZ_ENABLE_WAYLAND = "1"
+OZONE_PLATFORM = "wayland"
+ELECTRON_OZONE_PLATFORM_HINT = "wayland"
+SDL_VIDEODRIVER = "wayland"
+XCURSOR_SIZE = "24"
+
+[layout]
+mode = "dwindle"
+gap = 4
+struts = { top = 4, bottom = 4, left = 4, right = 4 }
+
+[layout.dwindle]
+preserve_split = true
+
+[layout.master]
+new_becomes_master = true
+
+[appearance]
+corner_radius = 10
+
+[appearance.shadow]
+enabled = true
+
+[appearance.blur]
+enabled = true
+radius = 3
+passes = 2
+
+[input.focus]
+follows_mouse = "sloppy"
+
+[input.keyboard]
+layout = "es"
+
+[input.touchpad]
+natural_scroll = false
+
+[workspaces]
+skip_empty = true
+
+[[scratchpad]]
+name = "magic"
+capture_launches = false
+
+[keybinds]
+# As variables gardan comandos de confianza escollidos polo usuario.
+# Avalíanse como comandos do shell para expandir tamén $TERMINAL cando se usa Yazi.
+"Mod+T" = { action = "spawn eval \"$TERMINAL\"", repeat = false }
+"Mod+Return" = { action = "spawn eval \"$TERMINAL\"", repeat = false }
+"Mod+B" = { action = "spawn eval \"$BROWSER\"", repeat = false }
+"Mod+E" = { action = "spawn eval \"$FILE_EXPLORER\"", repeat = false }
+"Mod+C" = { action = "spawn eval \"$IDE\"", repeat = false }
+
+"Mod+Q" = { action = "window-close", repeat = false }
+"Mod+F" = { action = "window-toggle-floating", repeat = false }
+"Mod+Space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod+Tab" = { action = "spawn noctalia msg window-switcher", repeat = false }
+"Mod+V" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false }
+"Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Shift+Print" = { action = "spawn noctalia msg screenshot-fullscreen all", repeat = false }
+"Alt+Print" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }
+
+"Mod+Left" = "window-focus-left"
+"Mod+Right" = "window-focus-right"
+"Mod+Up" = "window-focus-up"
+"Mod+Down" = "window-focus-down"
+"Mod+WheelDown" = "workspace-next"
+"Mod+WheelUp" = "workspace-previous"
+
+# Os nomes globais permiten abrir calquera número ao primeiro uso.
+"Mod+1" = "workspace-switch 1 --create"
+"Mod+2" = "workspace-switch 2 --create"
+"Mod+3" = "workspace-switch 3 --create"
+"Mod+4" = "workspace-switch 4 --create"
+"Mod+5" = "workspace-switch 5 --create"
+"Mod+6" = "workspace-switch 6 --create"
+"Mod+7" = "workspace-switch 7 --create"
+"Mod+8" = "workspace-switch 8 --create"
+"Mod+9" = "workspace-switch 9 --create"
+"Mod+0" = "workspace-switch 10 --create"
+"Mod+Shift+1" = "window-move-to-workspace 1 --create"
+"Mod+Shift+2" = "window-move-to-workspace 2 --create"
+"Mod+Shift+3" = "window-move-to-workspace 3 --create"
+"Mod+Shift+4" = "window-move-to-workspace 4 --create"
+"Mod+Shift+5" = "window-move-to-workspace 5 --create"
+"Mod+Shift+6" = "window-move-to-workspace 6 --create"
+"Mod+Shift+7" = "window-move-to-workspace 7 --create"
+"Mod+Shift+8" = "window-move-to-workspace 8 --create"
+"Mod+Shift+9" = "window-move-to-workspace 9 --create"
+"Mod+Shift+0" = "window-move-to-workspace 10 --create"
+
+"Mod+S" = "scratchpad-toggle magic"
+"Mod+Shift+S" = { action = "window-move-to-scratchpad magic", repeat = false }
+
+XF86AudioRaiseVolume = "spawn noctalia msg volume-up"
+XF86AudioLowerVolume = "spawn noctalia msg volume-down"
+XF86AudioMute = "spawn noctalia msg volume-mute"
+XF86AudioMicMute = "spawn noctalia msg mic-mute"
+XF86MonBrightnessUp = "spawn noctalia msg brightness-up"
+XF86MonBrightnessDown = "spawn noctalia msg brightness-down"
+XF86AudioNext = { action = "spawn noctalia msg media next", allow_when_locked = true }
+XF86AudioPause = { action = "spawn noctalia msg media stop", allow_when_locked = true }
+XF86AudioPlay = { action = "spawn noctalia msg media play", allow_when_locked = true }
+XF86AudioPrev = { action = "spawn noctalia msg media previous", allow_when_locked = true }
+
+[[layer_rule]]
+match.namespace = "^noctalia-(bar-.+|default|notification|dock|panel|attached-panel|osd)$"
+blur = true
+blur_ignore_alpha = 0.5
+blur_optimized = false
+blur_popups = true
+
+[[window_rule]]
+opacity = 0.9
+blur = true
+
+[[window_rule]]
+match.app_id = "^dev[.]noctalia[.](Noctalia|UmbrielSharePicker|UmbrielShortcuts)$"
+default_floating = true
+opacity = 1.0
+
+# run-terminal-as usa o mesmo app_id con todos os terminais compatibles.
+[[window_rule]]
+match.app_id = "^gallaecia[.]system-update$"
+default_floating = true

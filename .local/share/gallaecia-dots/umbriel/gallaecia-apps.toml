@@ -1,0 +1,8 @@
+# Aplicacións predeterminadas xestionadas por Gallaecia.
+# Para cambialas, usa gallaecia install-category. Evita editar este ficheiro á man.
+[environment]
+TERMINAL = "kitty"
+EDITOR = "nvim"
+IDE = "code"
+BROWSER = "firefox"
+FILE_EXPLORER = "dolphin"

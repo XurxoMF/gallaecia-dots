@@ -3,7 +3,7 @@
 ### Arch en escritorio ou servidor. En galego. Base mínima e actualizable.
 
 Gallaecia Dots é un conxunto de dotfiles e un instalador interactivo para
-preparar **Arch Linux como escritorio con Hyprland e Noctalia ou como servidor
+preparar **Arch Linux como escritorio con Umbriel e Noctalia ou como servidor
 administrado por terminal e SSH**. A instalación garda o modo escollido e aplica
 unicamente os paquetes, configuracións e categorías que lle corresponden.
 
@@ -80,7 +80,7 @@ obxectivo é ofrecer un punto de partida pequeno, actualizable e fácil de mante
 **Gallaecia Dots** combina:
 
 - Un instalador que prepara o sistema paso a paso.
-- Un modo de escritorio con Hyprland, Noctalia, greetd, GTK, Qt e portais XDG.
+- Un modo de escritorio con Umbriel, Noctalia, greetd, GTK, Qt e portais XDG.
 - Un modo servidor sen stack gráfico, preparado para terminal e SSH.
 - Unha selección mínima de paquetes fundamentais.
 - Opcións para escoller só as aplicacións que de verdade queres instalar.
@@ -123,7 +123,7 @@ e as aplicacións que selecciona cada usuario. O modo persiste en
 
 ### Modos de instalación
 
-- **Escritorio:** conserva a experiencia completa con Hyprland, Noctalia,
+- **Escritorio:** inclúe Umbriel, Noctalia,
   greetd, multimedia, integración MIME e aplicacións gráficas.
 - **Servidor:** instala só a base de terminal e as categorías Editor,
   Administración, Ficheiros, Despregamento e Rede.
@@ -145,13 +145,13 @@ escollerse opcionalmente na categoría Rede.
 
 O núcleo exclusivo do escritorio inclúe:
 
-- Hyprland.
+- Umbriel (`umbriel` en Arch Extra).
 - Noctalia e Noctalia Greeter.
 - Tradutor integrado no launcher de Noctalia.
-- Selector de cor integrado na barra de Noctalia mediante Hyprpicker.
+- Selector de cor nativo na barra de Noctalia.
 - Fondos animados con MPV e mpvpaper.
 - greetd.
-- XDG Desktop Portals.
+- Portais XDG de Umbriel e GTK (`xdg-desktop-portal-umbriel` e `xdg-desktop-portal-gtk`).
 - PipeWire.
 - Soporte de NetworkManager para importar OpenVPN.
 - GNOME Keyring e Seahorse para gardar e administrar contrasinais e claves.
@@ -191,7 +191,7 @@ escritorio permiten escoller varias aplicacións e definir unha predeterminada.
 | **Editor de terminal** · obrigatoria     | Neovim — Yay/Pacman (`neovim`, `neovim-base16-git`)<br>Helix — Yay/Pacman (`helix`)<br>Vim — Yay/Pacman (`vim`)<br>Nano — Yay/Pacman (`nano`)<br>Micro — Yay/Pacman (`micro`)                                                                                                                        |
 | **IDE ou editor gráfico** · obrigatoria  | Visual Studio Code — Yay/Pacman (`visual-studio-code-bin`)<br>Zed — Yay/Pacman (`zed`)<br>Obsidian — Yay/Pacman (`obsidian`)<br>Geany — Yay/Pacman (`geany`)                                                                                                                                         |
 | **Navegador** · obrigatoria              | Firefox — Yay/Pacman (`firefox`)<br>LibreWolf — Yay/Pacman (`librewolf-bin`)<br>Zen Browser — Yay/Pacman (`zen-browser`)<br>Tor Browser — Yay/Pacman (`tor-browser-bin`)                                                                                                                             |
-| **Explorador de arquivos** · obrigatoria | Dolphin — Yay/Pacman (`dolphin`, `ark`)<br>Nautilus — Yay/Pacman (`nautilus`)<br>Nemo — Yay/Pacman (`nemo`)<br>Yazi — Yay/Pacman (`yazi`)                                                                                                                                                            |
+| **Explorador de arquivos** · obrigatoria | Luciole — Yay/Pacman (`luciole`)<br>Dolphin — Yay/Pacman (`dolphin`, `ark`)<br>Nautilus — Yay/Pacman (`nautilus`)<br>Nemo — Yay/Pacman (`nemo`)<br>Yazi — Yay/Pacman (`yazi`) |
 | **Audio**                                | Amberol — Yay/Pacman (`amberol`)<br>Tauon — Yay/Pacman (`tauon-music-box`)<br>VLC — Yay/Pacman (`vlc`, `vlc-plugins-all`)<br>MPV — Yay/Pacman (`mpv`)                                                                                                                                                |
 | **Vídeo**                                | VLC — Yay/Pacman (`vlc`, `vlc-plugins-all`)<br>MPV — Yay/Pacman (`mpv`)<br>Clapper — Yay/Pacman (`clapper`)                                                                                                                                                                                          |
 | **PDF**                                  | Okular — Yay/Pacman (`okular`)<br>Zathura — Yay/Pacman (`zathura`, `zathura-pdf-mupdf`)<br>Evince — Yay/Pacman (`evince`)                                                                                                                                                                            |
@@ -240,7 +240,7 @@ aplicación seleccionada. As actualizacións non substitúen un tema que xa
 exista na configuración do usuario.
 
 Gallaecia configura globalmente os wrappers `electronXX` de Arch para usar
-GNOME Keyring mediante `gnome-libsecret`, xa que Electron non recoñece Hyprland
+GNOME Keyring mediante `gnome-libsecret`, xa que Electron non recoñece Umbriel
 automaticamente como un escritorio con Secret Service. As aplicacións que
 inclúen a súa propia copia de Electron, como VS Code, conservan a súa
 configuración específica.
@@ -299,7 +299,7 @@ Estes helpers do módulo público `commands.sh` están sempre dispoñibles:
 | `command_path`         | Devolve a ruta executable que resolvería a shell.                                                  |
 | `package_owns_command` | Indica que paquete Yay/Pacman instalado proporciona un executable.                                 |
 | `retry_command`        | Repite un comando un número configurable de veces e cunha espera configurable.                     |
-| `run-terminal-as`      | Só escritorio. Abre un comando nunha terminal nova cun `app_id` estable para aplicar regras de Hyprland. |
+| `run-terminal-as`      | Só escritorio. Abre un comando nunha terminal nova cun `app_id` estable para aplicar regras de Umbriel. |
 
 `command_path` e `package_owns_command` piden o comando cun input cando se
 executan sen argumentos; `--command COMANDO` permite indicalo directamente.
@@ -628,16 +628,17 @@ e aplicacións dispoñibles na versión xa instalada, sen sincronizar o reposito
 Cando unha categoría admite aplicación predeterminada, o selector inclúe tanto
 as variantes xa instaladas como as que se acaban de escoller. En IDE, Navegador
 e Explorador de arquivos úsase a mesma app tanto para os MIME como para
-Hyprland. Terminal e Editor de terminal actualizan só Hyprland porque non teñen
-regras MIME equivalentes. Yazi rexistra `yazi.desktop` para abrir directorios e
-Hyprland lánzao sempre con `$TERMINAL -e yazi`, polo que segue automaticamente
-o terminal predeterminado tras reiniciar a sesión. A súa configuración inclúe
+Umbriel. Terminal e Editor de terminal actualizan as variables `TERMINAL` e
+`EDITOR`. Luciole usa `dev.noctalia.luciole.desktop` para abrir directorios
+cando o escolles como predeterminado e integra a paleta de Noctalia. Yazi
+rexistra `yazi.desktop` para abrir directorios e o atallo de Umbriel lánzao
+con `$TERMINAL -e yazi`. A súa configuración inclúe
 o lixo integrado de Yazi (`g t`), a creación múltiple de ficheiros (`A`), o
 historial das entradas e a paleta de comandos da axuda de Yazi 26.8.15.
 
-As asignacións de Hyprland actualízanse aínda que o placeholder da instalación
-inicial xa teña un valor. As regras MIME existentes substitúense e as que
-falten créanse. Nas categorías homoxéneas, cando varias apps activas comparten
+Umbriel le as novas aplicacións predeterminadas ao volver iniciar sesión.
+As regras MIME aplícanse ao rematar a selección. Nas categorías homoxéneas,
+cando varias apps activas comparten
 un MIME, este queda na predeterminada; os MIME exclusivos das demais
 consérvanse. Creatividade, Oficina e notas, Xogos e tendas e Utilidades non
 piden unha predeterminada común: aplican os MIME propios de cada app na orde da
@@ -703,7 +704,7 @@ Os seguintes atallos pertencen ao modo escritorio:
 | `Alt` + `Print`    | Capturar o monitor actual.                     |
 
 O launcher de Noctalia inclúe tamén o tradutor engadido por Gallaecia. A barra
-ofrece ademais un selector de cor que emprega Hyprpicker.
+ofrece o selector de cor nativo de Noctalia.
 
 ### Personalizar sen perder cambios
 
@@ -711,9 +712,12 @@ ofrece ademais un selector de cor que emprega Hyprpicker.
   `~/.config/bashrc/NNN-nome`; non edites o `.bashrc` principal.
 - Personaliza Noctalia en `~/.config/noctalia/custom.toml`. A base actualizable
   vive en `gallaecia.toml`.
-- Mantén os cambios persoais de Hyprland en
-  `~/.config/hypr/hyprland.lua`; a base compartida vive en
-  `~/.local/share/gallaecia-dots/hypr/gallaecia.lua`.
+- Personaliza Umbriel en `~/.config/umbriel/custom.toml`. Gallaecia xestiona
+  `config.toml`, que carga a base, as aplicacións, a paleta de Noctalia e,
+  por último, os teus axustes. Cambia as aplicacións predeterminadas con
+  `gallaecia install-category`. Se xa tiñas un `config.toml` persoal, o
+  instalador indica onde gardou a copia para poderes trasladar os axustes a
+  `custom.toml`.
 - Consulta `COMANDO --help` antes de automatizar un helper público: a axuda
   documenta parámetros, códigos de saída e passthrough.
 
@@ -735,9 +739,8 @@ e guía o resto do proceso cunha interface interactiva. A elección queda gardad
 e unha reinstalación conserva sempre o modo actual.
 
 > [!IMPORTANT]
-> No modo escritorio, se tras reiniciar aparece un erro de Hyprland ou
-> algunha aplicación non funciona correctamente, reinicia de novo ou volve
-> seleccionar un wallpaper para que Noctalia rexenere as paletas de cores.
+> No modo escritorio, podes comprobar a configuración desde unha TTY con
+> `umbriel config validate` e iniciar a sesión con `start-umbriel`.
 
 ## Instalación con archinstall
 
@@ -782,6 +785,14 @@ A base común de Gallaecia Dots é actualizable. As instalacións novas reciben
 directamente o estado máis recente e as existentes aplican, por orde, só as
 migracións que aínda non teñen rexistradas.
 
+Na **2.0.0**, Umbriel substitúe a Hyprland como compositor do escritorio.
+Ao actualizar desde a serie 1.x, reinicia para que Noctalia Greeter propoña
+a sesión de Umbriel.
+Gallaecia importa as cinco aplicacións predeterminadas do wrapper anterior.
+Se queres trasladar axustes persoais de monitores, atallos ou regras de
+xanelas, podes adaptalos ao TOML de Umbriel. Luciole queda dispoñible como
+primeira opción da categoría Explorador de arquivos.
+
 O actualizador conserva a separación entre:
 
 - Ficheiros controlados polo proxecto, que poden recibir melloras.
@@ -794,7 +805,7 @@ propias pezas. O proxecto non pretende ocultar como está montado Arch.
 ## Estado do proxecto
 
 Gallaecia Dots é un proxecto persoal en desenvolvemento. Pode haber cambios
-importantes entre versións e algunhas actualizacións de Arch Linux, de Hyprland
+importantes entre versións e algunhas actualizacións de Arch Linux, de Umbriel
 ou dos servizos de servidor poden requirir axustes manuais.
 
 Se algo rompe:

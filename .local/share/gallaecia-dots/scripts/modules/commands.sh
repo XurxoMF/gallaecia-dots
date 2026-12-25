@@ -602,10 +602,10 @@ retry_command() {
 }
 
 # Recibe un nome estable e un comando completo tras `--`, comproba o terminal
-# exportado por Hyprland e traduce o identificador común á opción específica de
+# exportado pola sesión e traduce o identificador común á opción específica de
 # cada terminal ofrecido por Gallaecia. O comando mantense nun array para
 # conservar exactamente os seus argumentos; non usa `eval` nin abre unha shell
-# intermedia. A clase resultante permite aplicar regras de Hyprland sen afectar
+# intermedia. A clase resultante permite aplicar regras de Umbriel sen afectar
 # o resto de xanelas do mesmo terminal.
 run-terminal-as() {
   local names=()

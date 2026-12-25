@@ -13,7 +13,7 @@
 #   2. Instala inmediatamente os paquetes desa categoría.
 #   3. Copia as configuracións opcionais das aplicacións seleccionadas.
 #   4. Escolle, cando corresponde, unha predeterminada entre as aplicacións xa
-#      instaladas e as novas, e actualiza Hyprland.
+#      instaladas e as novas, e actualiza Umbriel.
 #   5. Combina os MIME das aplicacións activas e aplica a predeterminada ao final.
 #
 # A repetición dos `case` é intencionada: ao abrir unha categoría pódese ver
@@ -25,7 +25,7 @@
 #   xestor|Nome visible|paquetes|comando
 #
 # `paquetes` admite varios nomes separados por espazos. O comando só se usa nas
-# categorías que actualizan a táboa `Gallaecia` de Hyprland. Os ficheiros
+# categorías que actualizan as aplicacións predeterminadas de Umbriel. Os ficheiros
 # .desktop viven xunto aos seus MIME dentro da propia función de categoría.
 
 ###############################################################################
@@ -329,7 +329,7 @@ _mime_application_order() {
 }
 
 ###############################################################################
-# ESCRITURA DE MIME E HYPRLAND
+# ESCRITURA DE MIME E APLICACIÓNS DE UMBRIEL
 ###############################################################################
 
 # Recibe un MIME e un ficheiro .desktop e actualiza só
@@ -416,68 +416,42 @@ set_default_apps() {
   done
 }
 
-# Recibe directamente unha clave da táboa Lua `Gallaecia` e o seu comando.
-# Actualiza a asignación existente ou créaa dentro da táboa; funciona tanto cos
-# placeholders da instalación inicial como con valores xa configurados.
-set_hyprland_default_app() {
+# Actualiza unha variable de aplicación no TOML dedicado de Umbriel. O ficheiro
+# de entrada persoal queda separado. A substitución atómica evita lecturas a
+# medias mentres Umbriel vixía os cambios do ficheiro.
+set_umbriel_default_app() {
   local config_key="$1"
   local command_value="$2"
-  local hypr_config="${3:-$HOME/.config/hypr/hyprland.lua}"
-  local escaped_value replacement temporary_file
+  local config="$HOME/.local/share/gallaecia-dots/umbriel/gallaecia-apps.toml"
+  local escaped_value temporary_file
 
-  if [ ! -f "$hypr_config" ]; then
-    error "Non se atopou a configuración de Hyprland en $hypr_config."
+  if [ ! -f "$config" ]; then
+    error "Non se atopou a configuración de aplicacións en $config."
     return 1
   fi
 
   escaped_value="${command_value//\\/\\\\}"
   escaped_value="${escaped_value//\"/\\\"}"
-  replacement="  $config_key = \"$escaped_value\","
-  temporary_file="$(mktemp "${hypr_config}.XXXXXX")" || return 1
+  temporary_file="$(mktemp "$config.XXXXXX")" || return 1
 
-  if ! GALLAECIA_HYPR_REPLACEMENT="$replacement" \
-    awk -v config_key="$config_key" '
-    /^[[:space:]]*Gallaecia[[:space:]]*=[[:space:]]*{/ {
-      in_gallaecia = 1
-      found_gallaecia = 1
-      print
+  # As claves xestionadas teñen unha única asignación no TOML de aplicacións.
+  if ! GALLAECIA_APP_COMMAND="$escaped_value" awk -v key="$config_key" '
+    $0 ~ "^[[:space:]]*" key "[[:space:]]*=" {
+      print key " = \"" ENVIRON["GALLAECIA_APP_COMMAND"] "\""
+      found++
       next
     }
-
-    in_gallaecia && $0 ~ "^[[:space:]]*" config_key "[[:space:]]*=" {
-      if (!wrote_value) {
-        print ENVIRON["GALLAECIA_HYPR_REPLACEMENT"]
-        wrote_value = 1
-      }
-      next
-    }
-
-    in_gallaecia && /^[[:space:]]*}[[:space:]]*,?[[:space:]]*$/ {
-      if (!wrote_value) {
-        print ENVIRON["GALLAECIA_HYPR_REPLACEMENT"]
-        wrote_value = 1
-      }
-      in_gallaecia = 0
-    }
-
-    {
-      print
-    }
-
-    END {
-      if (!found_gallaecia) {
-        exit 2
-      }
-    }
-  ' "$hypr_config" > "$temporary_file"; then
-    rm -f "$temporary_file"
-    error "Non se atopou unha táboa Gallaecia válida en $hypr_config."
+    { print }
+    END { if (found != 1) exit 1 }
+  ' "$config" > "$temporary_file"; then
+    rm -f -- "$temporary_file"
+    error "Non se atopou unha única asignación de $config_key en $config."
     return 1
   fi
 
-  if ! chmod --reference="$hypr_config" "$temporary_file" ||
-    ! mv -f "$temporary_file" "$hypr_config"; then
-    rm -f "$temporary_file"
+  if ! chmod --reference="$config" "$temporary_file" ||
+    ! mv -f -- "$temporary_file" "$config"; then
+    rm -f -- "$temporary_file"
     return 1
   fi
 }
@@ -493,7 +467,7 @@ set_hyprland_default_app() {
 # súa execución e remata todo o traballo antes de devolver o control.
 
 # Instala terminais, copia a configuración de cada selección e escribe
-# explicitamente o comando da predeterminada en `Gallaecia.terminal`.
+# explicitamente o comando da predeterminada en `TERMINAL`.
 install-category-terminal() {
   local required=false
   if [ "${1:-}" = "--required" ]; then required=true; shift; fi
@@ -548,11 +522,11 @@ install-category-terminal() {
   [ -n "$default_entry" ] || return 0
   default_label="$(_app_label "$default_entry")"
   case "$default_label" in
-    Kitty) set_hyprland_default_app terminal "$(_app_command "$default_entry")" ;;
-    Alacritty) set_hyprland_default_app terminal "$(_app_command "$default_entry")" ;;
-    Foot) set_hyprland_default_app terminal "$(_app_command "$default_entry")" ;;
-    Ghostty) set_hyprland_default_app terminal "$(_app_command "$default_entry")" ;;
-    WezTerm) set_hyprland_default_app terminal "$(_app_command "$default_entry")" ;;
+    Kitty) set_umbriel_default_app TERMINAL "$(_app_command "$default_entry")" ;;
+    Alacritty) set_umbriel_default_app TERMINAL "$(_app_command "$default_entry")" ;;
+    Foot) set_umbriel_default_app TERMINAL "$(_app_command "$default_entry")" ;;
+    Ghostty) set_umbriel_default_app TERMINAL "$(_app_command "$default_entry")" ;;
+    WezTerm) set_umbriel_default_app TERMINAL "$(_app_command "$default_entry")" ;;
   esac
 }
 
@@ -591,7 +565,7 @@ _configure_neovim_matugen() {
 }
 
 # Instala editores de terminal e asigna explicitamente o comando da elección
-# predeterminada a `Gallaecia.editor`. Neovim, Helix e Micro incorporan o seu
+# predeterminada a `EDITOR`. Neovim, Helix e Micro incorporan o seu
 # tema inicial; ningún editor desta categoría define MIME.
 install-category-editor() {
   local required=false
@@ -640,16 +614,16 @@ install-category-editor() {
   [ -n "$default_entry" ] || return 0
 
   case "$(_app_label "$default_entry")" in
-    Neovim) set_hyprland_default_app editor "$(_app_command "$default_entry")" ;;
-    Helix) set_hyprland_default_app editor "$(_app_command "$default_entry")" ;;
-    Vim) set_hyprland_default_app editor "$(_app_command "$default_entry")" ;;
-    Nano) set_hyprland_default_app editor "$(_app_command "$default_entry")" ;;
-    Micro) set_hyprland_default_app editor "$(_app_command "$default_entry")" ;;
+    Neovim) set_umbriel_default_app EDITOR "$(_app_command "$default_entry")" ;;
+    Helix) set_umbriel_default_app EDITOR "$(_app_command "$default_entry")" ;;
+    Vim) set_umbriel_default_app EDITOR "$(_app_command "$default_entry")" ;;
+    Nano) set_umbriel_default_app EDITOR "$(_app_command "$default_entry")" ;;
+    Micro) set_umbriel_default_app EDITOR "$(_app_command "$default_entry")" ;;
   esac
 }
 
 # Instala IDEs e fusiona `text/plain` entre todas as eleccións. A predeterminada
-# queda tamén en `Gallaecia.ide`. Se VS Code forma parte do conxunto activo,
+# queda tamén en `IDE`. Se VS Code forma parte do conxunto activo,
 # instala a súa flag controlada para usar GNOME Keyring mediante libsecret.
 install-category-ide() {
   local required=false
@@ -693,10 +667,10 @@ install-category-ide() {
   [ -n "$default_entry" ] || return 0
 
   case "$(_app_label "$default_entry")" in
-    "Visual Studio Code") set_hyprland_default_app ide "$(_app_command "$default_entry")" ;;
-    Zed) set_hyprland_default_app ide "$(_app_command "$default_entry")" ;;
-    Obsidian) set_hyprland_default_app ide "$(_app_command "$default_entry")" ;;
-    Geany) set_hyprland_default_app ide "$(_app_command "$default_entry")" ;;
+    "Visual Studio Code") set_umbriel_default_app IDE "$(_app_command "$default_entry")" || return 1 ;;
+    Zed) set_umbriel_default_app IDE "$(_app_command "$default_entry")" || return 1 ;;
+    Obsidian) set_umbriel_default_app IDE "$(_app_command "$default_entry")" || return 1 ;;
+    Geany) set_umbriel_default_app IDE "$(_app_command "$default_entry")" || return 1 ;;
   esac
 
   mapfile -t mime_entries < <(
@@ -750,10 +724,10 @@ install-category-browser() {
   [ -n "$default_entry" ] || return 0
 
   case "$(_app_label "$default_entry")" in
-    Firefox) set_hyprland_default_app navegador "$(_app_command "$default_entry")" ;;
-    LibreWolf) set_hyprland_default_app navegador "$(_app_command "$default_entry")" ;;
-    "Zen Browser") set_hyprland_default_app navegador "$(_app_command "$default_entry")" ;;
-    "Tor Browser") set_hyprland_default_app navegador "$(_app_command "$default_entry")" ;;
+    Firefox) set_umbriel_default_app BROWSER "$(_app_command "$default_entry")" || return 1 ;;
+    LibreWolf) set_umbriel_default_app BROWSER "$(_app_command "$default_entry")" || return 1 ;;
+    "Zen Browser") set_umbriel_default_app BROWSER "$(_app_command "$default_entry")" || return 1 ;;
+    "Tor Browser") set_umbriel_default_app BROWSER "$(_app_command "$default_entry")" || return 1 ;;
   esac
 
   mapfile -t mime_entries < <(
@@ -786,7 +760,7 @@ install-category-browser() {
 }
 
 # Instala exploradores e as súas configuracións. Yazi usa o seu `yazi.desktop`
-# para directorios e conserva literalmente `$TERMINAL -e yazi` en Hyprland.
+# para directorios e conserva literalmente `$TERMINAL -e yazi` en Umbriel.
 install-category-file-explorer() {
   local required=false
   if [ "${1:-}" = "--required" ]; then required=true; shift; fi
@@ -796,6 +770,7 @@ install-category-file-explorer() {
   fi
 
   local entries=(
+    "pkg|Luciole|luciole|luciole"
     "pkg|Dolphin|dolphin ark|dolphin"
     "pkg|Nautilus|nautilus|nautilus"
     "pkg|Nemo|nemo|nemo"
@@ -834,10 +809,11 @@ install-category-file-explorer() {
   [ -n "$default_entry" ] || return 0
 
   case "$(_app_label "$default_entry")" in
-    Dolphin) set_hyprland_default_app explorador_de_arquivos "$(_app_command "$default_entry")" ;;
-    Nautilus) set_hyprland_default_app explorador_de_arquivos "$(_app_command "$default_entry")" ;;
-    Nemo) set_hyprland_default_app explorador_de_arquivos "$(_app_command "$default_entry")" ;;
-    Yazi) set_hyprland_default_app explorador_de_arquivos "$(_app_command "$default_entry")" ;;
+    Luciole) set_umbriel_default_app FILE_EXPLORER "$(_app_command "$default_entry")" || return 1 ;;
+    Dolphin) set_umbriel_default_app FILE_EXPLORER "$(_app_command "$default_entry")" || return 1 ;;
+    Nautilus) set_umbriel_default_app FILE_EXPLORER "$(_app_command "$default_entry")" || return 1 ;;
+    Nemo) set_umbriel_default_app FILE_EXPLORER "$(_app_command "$default_entry")" || return 1 ;;
+    Yazi) set_umbriel_default_app FILE_EXPLORER "$(_app_command "$default_entry")" || return 1 ;;
   esac
 
   mapfile -t mime_entries < <(
@@ -845,6 +821,7 @@ install-category-file-explorer() {
   )
   for entry in "${mime_entries[@]}"; do
     case "$(_app_label "$entry")" in
+      Luciole) set_default_apps dev.noctalia.luciole.desktop inode/directory ;;
       Dolphin) set_default_apps org.kde.dolphin.desktop inode/directory ;;
       Nautilus) set_default_apps org.gnome.Nautilus.desktop inode/directory ;;
       Nemo) set_default_apps nemo.desktop inode/directory ;;
@@ -1458,7 +1435,7 @@ install-category-development() {
 }
 
 # Instala aplicacións e ferramentas de rede e privacidade. A categoría non modifica
-# Hyprland, MIME nin ficheiros opcionais.
+# Umbriel, MIME nin ficheiros opcionais.
 install-category-network() {
   local required=false
   if [ "${1:-}" = "--required" ]; then required=true; shift; fi
@@ -1542,7 +1519,7 @@ install-category-downloads() {
 # CATEGORÍAS DE SERVIDOR
 ###############################################################################
 
-# Instala editores de terminal no servidor sen configurar Hyprland nin o tema
+# Instala editores de terminal no servidor sen configurar Umbriel nin o tema
 # dinámico de Noctalia. A base chama esta categoría con `--required`.
 install-category-server-editor() {
   local required=false

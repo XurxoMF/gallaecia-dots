@@ -157,7 +157,7 @@ CONTROIS
 
 RESULTADO
   Instala as aplicacións seleccionadas e as súas configuracións opcionais. A
-  mesma elección predeterminada aplícase a MIME e Hyprland nas categorías
+  mesma elección predeterminada aplícase a MIME e Umbriel nas categorías
   homoxéneas do escritorio. As heteroxéneas aplican os MIME propios sen pedir
   unha predeterminada común. Esc salta a selección actual ou pecha o menú.
 

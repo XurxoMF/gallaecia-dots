@@ -1,0 +1,10 @@
+# NON MODIFICAR. Ficheiro xestionado por Gallaecia.
+# Engade os teus axustes en ~/.config/umbriel/custom.toml.
+[include]
+files = [
+  "~/.local/share/gallaecia-dots/umbriel/gallaecia.toml",
+  "~/.local/share/gallaecia-dots/umbriel/gallaecia-apps.toml",
+]
+
+[include.optional]
+files = ["noctalia.toml", "custom.toml"]

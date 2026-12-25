@@ -10,7 +10,7 @@ order = [ "default" ]
         "media",
         "tray",
         "notifications",
-        "colorpicker",
+        "color_picker",
         "clipboard",
         "network",
         "bluetooth",
@@ -58,7 +58,7 @@ background_opacity = 0.9
 background_opacity = 0.9
 
 [plugins]
-enabled = [ "noctalia/translator", "noctalia/mpvpaper", "oldirtty/color_picker" ]
+enabled = [ "noctalia/translator", "noctalia/mpvpaper" ]
 
 [plugin_settings."noctalia/mpvpaper"]
 picker_open_near_click = true
@@ -116,10 +116,11 @@ wallpaper_scheme = "vibrant"
         "gtk4",
         "ghostty",
         "helix",
-        "hyprland",
         "kcolorscheme",
         "kitty",
+        "luciole",
         "qt",
+        "umbriel",
         "wezterm"
     ]
     community_ids = [
@@ -141,7 +142,6 @@ wallpaper_scheme = "vibrant"
         "inkscape",
         "micro",
         "zathura",
-        "hyprtoolkit",
         "papirus-icons",
         "yazi",
         "tmux"
