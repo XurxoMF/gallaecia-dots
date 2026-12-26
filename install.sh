@@ -69,6 +69,31 @@ download_dotfiles() {
   git clone -b release "$REPO_URL" "$DOTFILES_DIR"
 }
 
+# Unha actualización explícita sen historial non permite deducir a última
+# migración aplicada. Só se reconstrúe ata a versión que confirma o usuario.
+recover_update_history() {
+  local version
+  local versions=()
+
+  if ! get_install_mode > /dev/null; then
+    warning "Non se pode recuperar o historial sen un modo de instalación válido."
+    return 1
+  fi
+  mapfile -t versions < <(list_available_versions | sort -Vr | grep -v '^base$')
+  if ((${#versions[@]} == 0)); then
+    return 1
+  fi
+  warning "Falta o historial de actualizacións. Se non sabes que versión tiñas, cancela con Esc."
+  version=$(choose --header "Última versión instalada correctamente" -- "${versions[@]}") || return 1
+  if ! confirm "Rexistrar a base e todas as versións ata a $version como xa instaladas?"; then
+    return 1
+  fi
+  if ! mark_all_available_versions "$version"; then
+    return 1
+  fi
+  set_gallaecia_current_version "$version"
+}
+
 # Busca updates X_Y_Z.sh, convérteos a X.Y.Z e execútaos por orde.
 # Consulta versions-instaladas antes de cada un e só o marca tras un código 0.
 run_versioned_updates() {
@@ -79,6 +104,12 @@ run_versioned_updates() {
   if [ ! -d "$UPDATES_DIR" ]; then
     echo "Non se atopou o directorio de updates en $UPDATES_DIR."
     return 1
+  fi
+
+  if ! has_installed_versions; then
+    if ! recover_update_history; then
+      return 1
+    fi
   fi
 
   # Carga primeiro os nomes para que os scripts conserven o stdin da terminal.
@@ -116,12 +147,28 @@ run_base_install() {
     return 1
   fi
 
-  if ! bash "$BASE_INSTALLER"; then
-    echo "Algo fallou ao executar $BASE_INSTALLER. Abortando instalación..."
+  # A base devolve 2 se se cancela antes de instalar.
+  bash "$BASE_INSTALLER"
+  case $? in
+    0) ;;
+    2) return 0 ;;
+    *)
+      echo "Algo fallou ao executar $BASE_INSTALLER. Abortando instalación..."
+      return 1
+      ;;
+  esac
+
+  if ! mark_base_as_installed; then
+    warning "Non se puido gardar o historial da instalación."
     return 1
   fi
 
-  mark_base_as_installed
+  title "Reiniciar o sistema"
+  info "Recoméndase reiniciar o sistema para aplicar correctamente todos os cambios."
+
+  if confirm "Reiniciar o sistema agora?"; then
+    systemctl reboot
+  fi
 }
 
 # Recibe a ruta dun updater xa executado correctamente, extrae do nome

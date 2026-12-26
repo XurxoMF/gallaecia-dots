@@ -153,18 +153,31 @@ list_available_versions() {
   done < <(find "$UPDATES_DIR" -maxdepth 1 -type f -name '[0-9]*_[0-9]*_[0-9]*.sh' | sort -V)
 }
 
-# Percorre a saída de list_available_versions e marca cada elemento.
-# A base úsaa ao final dunha instalación nova para non executar despois
-# migracións cuxo resultado xa está integrado no estado actual.
+# A base rexistra a lista completa. Na recuperación, o argumento limita
+# a lista á última versión confirmada. Publica o historial nun só paso para
+# que unha interrupción non deixe unha lista parcial de migracións.
 mark_all_available_versions() {
-  local version
+  local last="${1:-}" version tmp
+  local available=() versions=()
 
-  ensure_gallaecia_state_dir || return 1
+  mapfile -t available < <(list_available_versions)
+  for version in "${available[@]}"; do
+    versions+=("$version")
+    if [[ $version == "$last" ]]; then
+      break
+    fi
+  done
 
-  while IFS= read -r version; do
-    [ -n "$version" ] || continue
-    mark_version_installed "$version"
-  done < <(list_available_versions)
+  # O último elemento debe coincidir co límite se se solicitou un.
+  if [[ -n $last && ${versions[-1]} != "$last" ]]; then
+    return 1
+  fi
+  mkdir -p "$STATE_DIR" || return 1
+  tmp=$(mktemp "$STATE_DIR/.versions.XXXXXXXX") || return 1
+  if ! printf '%s\n' "${versions[@]}" > "$tmp" || ! mv -T -- "$tmp" "$INSTALLED_VERSIONS_FILE"; then
+    rm -f -- "$tmp"
+    return 1
+  fi
 }
 
 # Imprime a última liña da listaxe ordenada. Se non hai migracións, será `base`.

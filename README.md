@@ -627,6 +627,11 @@ Tamén podes abrir o mesmo fluxo manualmente:
 gallaecia update
 ```
 
+Se falta o historial ou está baleiro, `gallaecia update` pide a última versión
+que instalaches correctamente. Ao confirmar, rexistra a base e as migracións
+ata esa versión e ofrece as posteriores por orde. Por exemplo, se tiñas a
+2.0.1, escolle a 2.0.1 para recibir a 2.0.2. Se tes dúbidas, cancela con Esc.
+
 ### Instalar máis aplicacións
 
 Para volver abrir as categorías da instalación:

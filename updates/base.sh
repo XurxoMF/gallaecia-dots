@@ -726,7 +726,8 @@ install_base_version() {
 }
 
 # Punto de entrada: garante Gum/Git, prepara o directorio de estado, pide
-# confirmación, executa install_base_version e ofrece reiniciar. Calquera fallo
+# confirmación e executa install_base_version. O instalador ofrece reiniciar
+# despois de rexistrar todas as versións. Calquera fallo
 # anterior ao rexistro final impide que a base quede marcada como instalada.
 main() {
   local mode_status
@@ -750,14 +751,14 @@ main() {
 
   if ! confirm "Queres instalar Gallaecia Dots agora?"; then
     info "Instalación cancelada."
-    exit 0
+    exit 2
   fi
 
   select_install_mode
   mode_status=$?
   if [ "$mode_status" -eq 2 ]; then
     info "Instalación cancelada."
-    exit 0
+    exit 2
   fi
   if [ "$mode_status" -ne 0 ]; then
     fail "Non se puido preparar o modo da instalación."
@@ -766,13 +767,6 @@ main() {
   info "Instalando Gallaecia Dots en modo $(get_install_mode) desde $DOTFILES_DIR."
 
   install_base_version
-
-  title "Reiniciar o sistema"
-  info "Recoméndase reiniciar o sistema para aplicar correctamente todos os cambios."
-
-  if confirm "Reiniciar o sistema agora?"; then
-    systemctl reboot
-  fi
 }
 
 main "$@"
